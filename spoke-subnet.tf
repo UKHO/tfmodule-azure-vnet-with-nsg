@@ -23,7 +23,7 @@ resource "azurerm_subnet" "spokesubnet" {
       name = coalesce(each.value.delegation_block_name, replace(each.value.delegation_name, "/", "."))
       service_delegation {
         name    = each.value.delegation_name
-        actions = each.value.delegation_actions != null ? each.value.delegation_actions : local.default_delegation_actions
+        actions = each.value.delegation_actions != null ? each.value.delegation_actions : ["Microsoft.Network/virtualNetworks/subnets/action"]
       }
     }
   }
