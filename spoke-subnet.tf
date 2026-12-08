@@ -7,6 +7,7 @@ resource "azurerm_subnet" "spokesubnet" {
   address_prefixes                              = [cidrsubnet(local.base_cidr_block,coalesce(each.value.newbits, var.newbits),each.value.number)]
   default_outbound_access_enabled               = var.enable_outbound
   private_link_service_network_policies_enabled = each.value.private_link_service_policies_enabled
+  private_endpoint_network_policies             = each.value.private_endpoint_network_policies
   
   dynamic "service_endpoint" {
     for_each = var.service_endpoints

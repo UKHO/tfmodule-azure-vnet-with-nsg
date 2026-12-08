@@ -28,7 +28,15 @@ variable "subnets" {
     delegation_name                       = optional(string)
     delegation_actions                    = optional(list(string))
     private_link_service_policies_enabled = optional(bool, true)
+    private_endpoint_network_policies     = optional(string, "Disabled")
   }))
+  validation {
+    condition = alltrue([
+      for s in var.subnets :
+      contains(["Enabled", "Disabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], s.private_endpoint_network_policies)
+    ])
+    error_message = "private_endpoint_network_policies must be one of Enabled, Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled"
+  }
 }
 
 variable "newbits" {
