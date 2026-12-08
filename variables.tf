@@ -28,15 +28,12 @@ variable "subnets" {
     delegation_name                       = optional(string)
     delegation_actions                    = optional(list(string))
     private_link_service_policies_enabled = optional(bool, true)
-    private_endpoint_network_policies     = optional(string, "Disabled")
+    private_endpoint_network_policies     = optional(string)
+    service_endpoints                       = optional(list(object({
+      service            = string
+      network_identifier = optional(string)
+    })))
   }))
-  validation {
-    condition = alltrue([
-      for s in var.subnets :
-      contains(["Enabled", "Disabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], s.private_endpoint_network_policies)
-    ])
-    error_message = "private_endpoint_network_policies must be one of Enabled, Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled"
-  }
 }
 
 variable "newbits" {
@@ -59,4 +56,14 @@ variable "tags" {
 variable "enable_outbound" {
   type    = bool
   default = true
+}
+
+variable "private_endpoint_network_policies" {
+  description = "Default value for private_endpoint_network_policies if not set in subnets"
+  type        = string
+  default     = "Disabled"
+  validation {
+    condition     = contains(["Enabled", "Disabled", "NetworkSecurityGroupEnabled", "RouteTableEnabled"], var.private_endpoint_network_policies)
+    error_message = "private_endpoint_network_policies must be one of Enabled, Disabled, NetworkSecurityGroupEnabled, RouteTableEnabled"
+  }
 }
