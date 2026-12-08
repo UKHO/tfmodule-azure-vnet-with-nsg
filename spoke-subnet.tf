@@ -20,7 +20,7 @@ resource "azurerm_subnet" "spokesubnet" {
   dynamic "delegation" {
     for_each = each.value.delegation_name != null ? [1] : []
     content {
-      name = "delegation"
+      name = each.value.delegation_name
       service_delegation {
         name    = each.value.delegation_name
         actions = each.value.delegation_actions
