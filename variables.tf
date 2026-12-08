@@ -27,9 +27,10 @@ variable "subnets" {
     number                                = number
     delegation_name                       = optional(string)
     delegation_actions                    = optional(list(string))
+    delegation_block_name                 = optional(string)
     private_link_service_policies_enabled = optional(bool, true)
     private_endpoint_network_policies     = optional(string)
-    service_endpoints                       = optional(list(object({
+    service_endpoints                     = optional(list(object({
       service            = string
       network_identifier = optional(string)
     })))
