@@ -30,6 +30,7 @@ variable "subnets" {
     delegation = optional(object({
       name    = string
       actions = list(string)
+      label   = optional(string)
     }))
     private_link_service_policies_enabled = optional(bool, true)
     private_endpoint_network_policies     = optional(string)
