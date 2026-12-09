@@ -22,7 +22,7 @@ resource "azurerm_subnet" "spokesubnet" {
       each.value.delegation_name != null ? [{ name = each.value.delegation_name, actions = each.value.delegation_actions }] : []
     )
     content {
-      name = "delegation"
+      name = replace(delegation.value.name, "/", ".")
       service_delegation {
         name    = delegation.value.name
         actions = delegation.value.actions
