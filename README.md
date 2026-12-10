@@ -183,7 +183,7 @@ Supported values:
 - `NetworkSecurityGroupEnabled`
 - `RouteTableEnabled`
 
-N.B. This setting is only applied when a subnet is created. Existing subnet settings are not changed.
+N.B. This setting applies to both new and existing subnets. For existing subnets, explicitly provide the current Azure value to preserve the configuration and avoid drift.
 
 ## Service Endpoints
 
