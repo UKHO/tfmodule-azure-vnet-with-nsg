@@ -16,20 +16,20 @@ variable "subnets" {
   default = []
 }
 
-variable "service_endpoints"               = 
+variable "service_endpoints" =
 [
-    {
-      service            = "Microsoft.Storage"
-    },
-    {
-      service            = "Microsoft.KeyVault"
-    }
-  ]
+  {
+    service = "Microsoft.Storage"
+  },
+  {
+    service = "Microsoft.KeyVault"
+  }
+]
 
 variable "tags" {
   type = map
   default = {
-    ENVIRONMENT      = "Dev"
+    ENVIRONMENT = "Dev"
   }
 }
 
@@ -39,16 +39,15 @@ variable "enable_outbound" {
 }
 
 variable "subscriptionId {
-default="12312312312-312-312-3-12"
+  default="12312312312-312-312-3-12"
 }
 
 provider "azurerm" {
   version = "=2.20.0"
   features {}
-  alias           = "alias"
+  alias = "alias"
   subscription_id = var.SubscriptionId
 }
-
 
 resource "azurerm_resource_group" "gg" {
   name = "existing-rg"
@@ -58,29 +57,27 @@ resource "azurerm_resource_group" "gg" {
 
 module "spokesetup" {
   depends_on = [azurerm_resource_group.rg]
-  source     = "github.com/ukho/tfmodule-azure-vnet-with-nsg?ref=0.12.1"
-  providers  = {
+  source = "github.com/ukho/tfmodule-azure-vnet-with-nsg?ref=0.12.1"
+  providers = {
     azurerm.src = azurerm.spoke
   }
-  resource_group          = azurerm_resource_group.rg
-  prefix                  = local.ProjectIdentity
-  address                 = local.MAIN_ADDRESS
-  dns_servers             = local.DNS_SERVERS
-  subnets                 = local.SUBNETS
-  newbits                 = local.NEWBITS
-  service_endpoints       = local.MAIN_ENDPOINTS
-}  
+  resource_group = azurerm_resource_group.rg
+  prefix = local.ProjectIdentity
+  address = local.MAIN_ADDRESS
+  dns_servers = local.DNS_SERVERS
+  subnets = local.SUBNETS
+  newbits = local.NEWBITS
+  service_endpoints = local.MAIN_ENDPOINTS
+}
 ```
 
-if you arent woried about the version you use, latest can be retrieved by removing `?ref=x.y.z` from source path
+if you arent worried about the version you use, latest can be retrieved by removing `?ref=x.y.z` from source path
 
 ## Example for subnets
 
-subnets are created using an array expecting a `name` and a `number`, number should increment from 0. An optional `newbits` can be set per subnet. If it is not set, the global `newbits` value is used, which defaults to 4. Service endpoints are not set per subnet; they apply to every subnet the module creates (see [Service Endpoints](#service-endpoints)).
+subnets are created using an array expecting a `name` and a `number`, number should increment from 0. An optional `newbits` can be set per subnet. If it is not set, the global `newbits` value is used, which defaults to 4. Service endpoints are not set per subnet; they apply to every subnet the module creates (see Service Endpoints).
 
 It is also worth noting, the addition of newbits to the base address should not exceed /29. Azure has the habit of absorbing 5 ip addresses per subnet. so the smallest you could go it a range of 8 ips (/29). with a newbits of 4, this would imply a minimum base of /25 is needed.
-
-
 
 ```terraform
 subnets = [{
@@ -103,14 +100,15 @@ subnets = [{
 
 Delegation is set on each subnet entry inside `subnets`. There are two ways to write it.
 
-**Short form** using `delegation_name` and `delegation_actions`:
+**Short form** using `delegation_name` and `delegation_actions`. An optional `delegation_label` can also be set:
 
 ```terraform
 subnets = [{
-  name               = "subnet1-subnet"
-  number             = 0
-  delegation_name    = "Microsoft.Web/serverFarms"
+  name = "subnet1-subnet"
+  number = 0
+  delegation_name = "Microsoft.Web/serverFarms"
   delegation_actions = ["Microsoft.Network/virtualNetworks/subnets/action"]
+  delegation_label = "webapp-delegation" #optional
 }]
 ```
 
@@ -118,12 +116,12 @@ subnets = [{
 
 ```terraform
 subnets = [{
-  name   = "subnet1-subnet"
+  name = "subnet1-subnet"
   number = 0
   delegation = {
-    name    = "Microsoft.Web/serverFarms"
+    name = "Microsoft.Web/serverFarms"
     actions = ["Microsoft.Network/virtualNetworks/subnets/action"]
-    label   = "webapp-delegation"
+    label = "webapp-delegation"
   }
 }]
 ```
@@ -134,18 +132,18 @@ Delegation can be mixed with normal subnets in the same `subnets` list:
 
 ```terraform
 subnets = [{
-  name   = "subnet1-subnet"
+  name = "subnet1-subnet"
   number = 0
 },
 {
-  name               = "subnet2-subnet"
-  number             = 1
-  delegation_name    = "Microsoft.Web/serverFarms"
+  name = "subnet2-subnet"
+  number = 1
+  delegation_name = "Microsoft.Web/serverFarms"
   delegation_actions = ["Microsoft.Network/virtualNetworks/subnets/action"]
 }]
 ```
 
-N.B. Delegation is applied like any other subnet setting, so changing it on an existing subnet updates that subnet in place. Check the plan before applying. If you can, it is safer to create a new subnet for a new delegation instead of changing an existing one.
+N.B. Delegation is only applied when a subnet is created. Existing subnet delegations are not changed.
 
 ## Example for subnets hosting a Private Link Service
 
@@ -153,15 +151,39 @@ Azure requires `privateLinkServiceNetworkPolicies` to be `Disabled` on any subne
 
 ```terraform
 subnets = [{
-  name   = "subnet1-subnet"
+  name = "subnet1-subnet"
   number = 0
 },
 {
-  name   = "pls-subnet"
+  name = "pls-subnet"
   number = 1
   private_link_service_policies_enabled = false
 }]
 ```
+
+## Private Endpoint Network Policies
+
+Set the optional `private_endpoint_network_policies` on a subnet to control private endpoint network policies. If omitted, it defaults to `Disabled`.
+
+```terraform
+subnets = [{
+  name = "subnet1-subnet"
+  number = 0
+},
+{
+  name = "private-endpoint-subnet"
+  number = 1
+  private_endpoint_network_policies = "Enabled"
+}]
+```
+
+Supported values:
+- `Disabled` (default)
+- `Enabled`
+- `NetworkSecurityGroupEnabled`
+- `RouteTableEnabled`
+
+N.B. This setting is only applied when a subnet is created. Existing subnet settings are not changed.
 
 ## Service Endpoints
 
@@ -181,7 +203,7 @@ service_endpoints = [
     service = "Microsoft.Storage"
   },
   {
-    service            = "Microsoft.KeyVault"
+    service = "Microsoft.KeyVault"
     network_identifier = "/subscriptions/<sub-id>/resourceGroups/<rg>/providers/Microsoft.Network/virtualNetworks/<vnet>/subnets/<subnet>"
   }
 ]
