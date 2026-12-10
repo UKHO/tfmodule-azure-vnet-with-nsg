@@ -20,7 +20,7 @@ variable "dns_servers" {
 
 
 variable "subnets" {
-  description = "Array of subnets. delegation is only used when a subnet is created (existing delegations are never changed). private_endpoint_network_policies is only used when a subnet is created; leave unset to keep the Azure default (Disabled). Set private_link_service_policies_enabled to false only on subnets hosting a Private Link Service."
+  description = "Array of subnets. Delegation and private_endpoint_network_policies apply to both new and existing subnets. Set these attributes explicitly to preserve existing configurations and avoid drift. private_endpoint_network_policies defaults to Disabled when omitted. Set private_link_service_policies_enabled to false only on subnets hosting a Private Link Service."
   type = list(object({
     name               = string
     newbits            = optional(number)

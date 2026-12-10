@@ -143,7 +143,7 @@ subnets = [{
 }]
 ```
 
-N.B. Delegation is only applied when a subnet is created. Existing subnet delegations are not changed.
+N.B. Delegation applies to both new and existing subnets. For existing subnets, provide the current delegation configuration to avoid Terraform drift
 
 ## Example for subnets hosting a Private Link Service
 
