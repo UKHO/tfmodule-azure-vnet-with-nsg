@@ -19,7 +19,7 @@ resource "azurerm_subnet" "spokesubnet" {
 
   dynamic "delegation" {
     for_each = each.value.delegation != null ? [each.value.delegation] : (
-      each.value.delegation_name != null ? [{ name = each.value.delegation_name, actions = each.value.delegation_actions, label = null }] : []
+      each.value.delegation_name != null ? [{ name = each.value.delegation_name, actions = each.value.delegation_actions, label = try(each.value.delegation_label, null)}] : []
     )
     content {
       name = coalesce(try(delegation.value.label, null), delegation.value.name)
@@ -29,10 +29,6 @@ resource "azurerm_subnet" "spokesubnet" {
       }
     }
   }
-
-  # lifecycle {
-  #   ignore_changes = [delegation, private_endpoint_network_policies]
-  # }
 }
 
 resource "azurerm_subnet_network_security_group_association" "spokesubnetnsg" {
