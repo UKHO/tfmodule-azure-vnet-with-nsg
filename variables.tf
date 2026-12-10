@@ -27,6 +27,7 @@ variable "subnets" {
     number             = number
     delegation_name    = optional(string)
     delegation_actions = optional(list(string))
+    delegation_label   = optional(string)
     delegation = optional(object({
       name    = string
       actions = list(string)
